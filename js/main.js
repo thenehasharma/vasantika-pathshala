@@ -114,3 +114,144 @@ const hdr=document.querySelector(".site-header"),mbtn=$("menu-btn");
 const setMenu=open=>{hdr.classList.toggle("open",open);mbtn.setAttribute("aria-expanded",String(open));mbtn.setAttribute("aria-label",open?"Close menu":"Open menu");mbtn.innerHTML=open?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'};
 mbtn.addEventListener("click",()=>setMenu(!hdr.classList.contains("open")));
 document.querySelectorAll("#main-nav a").forEach(a=>a.addEventListener("click",()=>setMenu(false)));
+
+/* ===== Donate window: one tap, from anywhere on the page ===== */
+(function(){
+  var PAY={
+    vpa:"MAB.037216007940111@AXISBANK",
+    name:"VASANTIKA PATHSHALA",
+    acct:"037216007940111",
+    bank:"Axis Bank, Mathura",
+    mc:"8398",
+    qr:"000201010211021646049010875597050415512260008755969061661000200875597160826UTIB000079492602005081654426460010A0000005240128MAB.037216007940111@AXISBANK27490010A000000524013103721600794011161000200875597165204839853033565802IN5919VASANTIKA PATHSHALA6007MATHURA6106281121621207080875597163049AE1"
+  };
+  var AMTS=[501,1100,2500,5100,11000];
+  var PURPOSES=["Wherever most needed","Sponsor a child (₹2,500 / month)","Anna-dāna: prasadam for children","Vidyā-dāna: education & books","Vastra-dāna: uniforms & blankets","Ekādaśī & festival seva"];
+  var inr=function(n){return "₹"+Math.round(n).toLocaleString("en-IN")};
+  var esc=function(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML};
+  var isPhone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  var m=document.createElement("div");
+  m.className="dw";m.id="donate-window";m.hidden=true;
+  m.innerHTML=
+   '<div class="dw-backdrop" data-dw-close></div>'+
+   '<div class="dw-panel" role="dialog" aria-modal="true" aria-labelledby="dw-title">'+
+    '<button class="dw-x" type="button" data-dw-close aria-label="Close">×</button>'+
+    '<ol class="dw-steps" aria-label="Steps"><li data-s="1">Amount</li><li data-s="2">Confirm</li><li data-s="3">Done</li></ol>'+
+    /* step 1 */
+    '<section class="dw-step" data-step="1">'+
+     '<p class="dw-eyebrow">॥ हरे कृष्ण ॥</p>'+
+     '<h2 id="dw-title">Offer your seva</h2>'+
+     '<p class="dw-sub">Your gift goes straight to the trust’s own bank account and feeds, teaches and guides the children of Vāsantikā Pathshala.</p>'+
+     '<div class="dw-amts" id="dw-amts">'+AMTS.map(function(a){return '<button type="button" class="dw-chip" data-amt="'+a+'">'+inr(a)+'</button>'}).join("")+'</div>'+
+     '<label class="dw-field" for="dw-amt">Or enter your own amount<span class="dw-rupee"><span>₹</span><input id="dw-amt" type="number" min="1" step="1" inputmode="numeric" placeholder="Any amount"></span></label>'+
+     '<label class="dw-field" for="dw-for">For<select id="dw-for">'+PURPOSES.map(function(p){return '<option>'+esc(p)+'</option>'}).join("")+'</select></label>'+
+     '<p class="dw-note" id="dw-note" hidden></p>'+
+     '<button type="button" class="dw-pay" id="dw-next" disabled>Choose an amount</button>'+
+    '</section>'+
+    /* step 2 */
+    '<section class="dw-step" data-step="2" hidden>'+
+     '<h2>Please confirm</h2>'+
+     '<div class="dw-sum">'+
+      '<p class="dw-sum-amt" id="dw-sum-amt">₹0</p>'+
+      '<dl><dt>For</dt><dd id="dw-sum-for"></dd><dt>Paid to</dt><dd>'+PAY.name+'</dd><dt>Bank</dt><dd>'+PAY.bank+'</dd><dt>UPI ID</dt><dd><code>'+PAY.vpa+'</code></dd></dl>'+
+     '</div>'+
+     '<a class="dw-pay" id="dw-pay" href="#">Confirm &amp; pay</a>'+
+     '<p class="dw-hint" id="dw-hint"></p>'+
+     '<div class="dw-way dw-qr-way" id="dw-qr-way"><div class="dw-qr" id="dw-qr" aria-label="UPI QR code for Vasantika Pathshala"></div><div><b>Scan with any UPI app</b><span id="dw-qr-text">GPay, PhonePe, Paytm or BHIM</span><span class="dw-copyrow">UPI ID <code>'+PAY.vpa+'</code><button type="button" class="dw-copy" data-copy="'+PAY.vpa+'">Copy</button></span></div></div>'+
+     '<details class="dw-way"><summary>Prefer a bank transfer?</summary>'+
+      '<dl><dt>Account name</dt><dd>'+PAY.name+'</dd><dt>Account no.</dt><dd><code>'+PAY.acct+'</code> <button type="button" class="dw-copy" data-copy="'+PAY.acct+'">Copy</button></dd><dt>Bank</dt><dd>'+PAY.bank+'</dd></dl>'+
+      '<button type="button" class="dw-link" data-go="3">I have paid</button></details>'+
+     '<button type="button" class="dw-pay dw-paid" data-go="3">I have paid</button>'+'<button type="button" class="dw-back" data-go="1">← Change amount</button>'+
+    '</section>'+
+    /* step 3 */
+    '<section class="dw-step" data-step="3" hidden>'+
+     '<p class="dw-eyebrow">॥ हरे कृष्ण ॥</p>'+
+     '<h2>Thank you, Hare Kṛṣṇa!</h2>'+
+     '<p class="dw-sub" id="dw-done-text">May Śrī Śrī Rādhā-Kṛṣṇa bless you. Your gift will feed, teach and guide the children of Vāsantikā Pathshala.</p>'+
+     '<p class="dw-small">If the payment did not go through, you can try again.</p>'+
+     '<button type="button" class="dw-back dw-again" data-go="2">Try the payment again</button>'+
+     '<button type="button" class="dw-pay dw-close-btn" data-dw-close>Close</button>'+
+    '</section>'+
+    '<p class="dw-copied" id="dw-copied" aria-live="polite"></p>'+
+   '</div>';
+  document.body.appendChild(m);
+
+  var amtIn=m.querySelector("#dw-amt"),forSel=m.querySelector("#dw-for"),pay=m.querySelector("#dw-pay"),next=m.querySelector("#dw-next"),hint=m.querySelector("#dw-hint"),note=m.querySelector("#dw-note");
+  var lastFocus=null,qrDone=false,leftForApp=false;
+
+  function amount(){return Math.max(0,parseInt(amtIn.value,10)||0)}
+  function refresh(){
+    var a=amount();
+    m.querySelectorAll(".dw-chip").forEach(function(c){c.setAttribute("aria-pressed",String(+c.dataset.amt===a))});
+    next.disabled=!(a>0);next.textContent=a>0?"Continue with "+inr(a):"Choose an amount";
+    var tn=("Seva: "+forSel.value).slice(0,48);
+    pay.href="upi://pay?pa="+PAY.vpa+"&pn="+encodeURIComponent(PAY.name)+"&mc="+PAY.mc+"&cu=INR&tn="+encodeURIComponent(tn)+(a>0?"&am="+a+".00":"");
+    pay.textContent="Confirm & pay "+inr(a);
+    m.querySelector("#dw-sum-amt").textContent=inr(a);
+    m.querySelector("#dw-sum-for").textContent=forSel.value;
+    m.querySelector("#dw-qr-text").textContent=isPhone?"Or scan from another phone":"Open GPay, PhonePe, Paytm or BHIM on your phone, scan, and enter "+inr(a)+".";
+    hint.textContent=isPhone?"Your UPI app opens with the trust’s details and "+inr(a)+" filled in. Check them, then enter your UPI PIN.":"On a computer, scan the QR code below with your phone.";
+  }
+  function go(n){
+    m.querySelectorAll(".dw-step").forEach(function(s){s.hidden=s.dataset.step!==String(n)});
+    m.querySelectorAll(".dw-steps li").forEach(function(li){li.classList.toggle("on",+li.dataset.s<=n)});
+    m.querySelector("#dw-pay").hidden=!isPhone;m.querySelector("#dw-qr-way").classList.toggle("dw-qr-main",!isPhone);
+    if(n===2)drawQR();
+    var panel=m.querySelector(".dw-panel");panel.scrollTop=0;
+    setTimeout(function(){try{var f=m.querySelector('.dw-step[data-step="'+n+'"] '+(n===1?"#dw-amt":n===2?(isPhone?"#dw-pay":".dw-copy"):".dw-close-btn"));f&&f.focus({preventScroll:true})}catch(e){}},50);
+  }
+  function drawQR(){
+    if(qrDone)return;var box=m.querySelector("#dw-qr");
+    try{new QRCode(box,{text:PAY.qr,width:184,height:184,colorDark:"#1F3D2C",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});qrDone=true}
+    catch(e){box.textContent="QR code could not load. Please use the UPI ID."}
+  }
+  function open(opts){
+    opts=opts||{};
+    if(opts.amount>0)amtIn.value=opts.amount;
+    if(opts.purpose){for(var i=0;i<forSel.options.length;i++){if(forSel.options[i].text.indexOf(opts.purpose)===0)forSel.selectedIndex=i}}
+    if(opts.note){note.textContent=opts.note;note.hidden=false}else{note.hidden=true}
+    refresh();lastFocus=document.activeElement;m.hidden=false;document.documentElement.classList.add("dw-open");
+    go(opts.amount>0?2:1);
+  }
+  function close(){m.hidden=true;document.documentElement.classList.remove("dw-open");leftForApp=false;if(lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true})}catch(e){}}
+  next.addEventListener("click",function(){if(amount()>0)go(2)});
+  pay.addEventListener("click",function(){leftForApp=true;setTimeout(function(){if(!m.hidden)go(3)},2500)});
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&leftForApp&&!m.hidden){leftForApp=false;go(3)}});
+  m.addEventListener("click",function(e){var g=e.target.closest("[data-go]");if(g){go(+g.dataset.go)}});
+  window.openDonate=open;
+
+  m.addEventListener("click",function(e){
+    var c=e.target.closest("[data-dw-close]");if(c){close();return}
+    var chip=e.target.closest(".dw-chip");if(chip){amtIn.value=chip.dataset.amt;refresh();return}
+    var cp=e.target.closest(".dw-copy");if(cp){
+      var t=cp.dataset.copy,msg=m.querySelector("#dw-copied");
+      var ok=function(){msg.textContent="Copied: "+t;cp.textContent="Copied"};
+      var fb=function(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok()}catch(_){msg.textContent="Select and copy: "+t}ta.remove()};
+      try{navigator.clipboard.writeText(t).then(ok,fb)}catch(_){fb()}
+    }
+  });
+  amtIn.addEventListener("input",refresh);forSel.addEventListener("change",refresh);
+  document.addEventListener("keydown",function(e){if(!m.hidden&&e.key==="Escape")close()});
+
+  /* every main Donate button opens the window */
+  var offeringTotal=function(){try{var L=lines();return {total:L.reduce(function(s,x){return s+x[1]},0),note:L.map(function(x){return x[0]+": "+inr(x[1])}).join(" · ")}}catch(_){return {total:0,note:""}}};
+  window.addEventListener("click",function(e){
+    var el=e.target.closest(".site-header .btn, [data-focus-custom], #mbar-btn, #copy, [data-donate]");
+    if(!el||m.contains(el))return;
+    e.preventDefault();e.stopImmediatePropagation();
+    if(el.id==="copy"||el.id==="mbar-btn"){var o=offeringTotal();open(o.total>0?{amount:o.total,note:"Your offering: "+o.note}:{});return}
+    open({amount:+(el.dataset.amount||0),purpose:el.dataset.purpose||""});
+  },true);
+  window.addEventListener("submit",function(e){
+    if(e.target&&e.target.id==="qg-form"){e.preventDefault();e.stopImmediatePropagation();var v=e.target.querySelector("input");open({amount:parseInt(v&&v.value,10)||0})}
+  },true);
+
+  /* rename the offering button and fill the real payment details */
+  var cb=document.getElementById("copy");if(cb)cb.textContent="Pay now";
+  var give=document.querySelector("#donate .give");
+  if(give){give.innerHTML=
+    '<div class="dcard"><h3>UPI</h3><p><code>'+PAY.vpa+'</code></p><p class="small-note">Any UPI app: GPay, PhonePe, Paytm, BHIM.</p><button class="btn btn-saffron" type="button" data-donate>Show QR &amp; pay</button></div>'+
+    '<div class="dcard"><h3>Bank transfer</h3><p>'+PAY.name+'<br>A/c no. <code>'+PAY.acct+'</code><br>'+PAY.bank+'</p></div>'+
+    '<div class="dcard"><h3>Straight to the trust</h3><p class="small-note">Every donation goes directly to the Vāsantikā Pathshala trust account. Nothing passes through any middleman.</p></div>';}
+})();
